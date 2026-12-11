@@ -6,6 +6,41 @@ const PAL = {
   k: '#141418', w: '#f4f4f4', g: '#8a8f99', G: '#c4c8d0', r: '#d8283c', R: '#7a0f1c', p: '#ff8fb1', P: '#e0577e',
   y: '#ffd23c', Y: '#d79b1a', o: '#f08c28', b: '#e6be96', B: '#c99a70', l: '#8cc8ff', n: '#6b3e1f', e: '#3fd96b',
 };
+// bright rainbow colors (the cyan one sits well with teal outfits)
+const VIVID = ['#ff2340', '#ff8a00', '#ffe014', '#2ee84a', '#00d5ff', '#2f6bff', '#a530ff'];
+const VIVID8 = [...VIVID, '#ff3fb4'];
+// paint a rainbow pixel on the skin layer; if the 2nd layer covers that spot, recolor it too so it still shows
+function rainbowPx(key, face, x, y, hex) {
+  putFace(key, face, false, x, y, hex);
+  const r = faceRect(parts()[key], face, true);
+  if (getPx(r.x + x, r.y + y)[3]) putFace(key, face, true, x, y, shade(hex, 1.12));
+}
+function recolorOv(key, face, hex) { // recolor whatever the 2nd layer has on this side
+  const r = faceRect(parts()[key], face, true);
+  for (let y = 0; y < r.h; y++) for (let x = 0; x < r.w; x++) if (getPx(r.x + x, r.y + y)[3]) setPx(r.x + x, r.y + y, hex);
+}
+// Cat paws on the 2nd layer, in color 1: a furry tip with little claw lines, and pink beans underneath.
+// Under a limb, the texture's top row is the back, so the toe beans go on the last rows (the front).
+function catPaws(keys) {
+  const fur = color, dark = shade(color, 0.7), bean = PAL.p, pad = PAL.P;
+  for (const k of keys) {
+    for (const f of SIDES) {
+      const w = faceRect(parts()[k], f, true).w;
+      for (let x = 0; x < w; x++) { putFace(k, f, true, x, 10, shade(fur, 1.08)); putFace(k, f, true, x, 11, fur); }
+    }
+    const w = faceRect(parts()[k], 'front', true).w;
+    for (let x = 1; x < w; x += 2) putFace(k, 'front', true, x, 11, dark); // claw lines between the toes
+    const b = faceRect(parts()[k], 'bottom', true), bw = b.w;
+    fillFace(k, 'bottom', true, fur);
+    const beans = bw >= 4 ? [[0, 3], [3, 3], [1, 1], [2, 1], [1, 0], [2, 0]] : [[0, 3], [2, 3], [1, 1], [1, 0]];
+    beans.forEach(([x, y], i) => setPx(b.x + x, b.y + y, i < 2 ? bean : pad));
+  }
+}
+function isLight(key, face, x, y) { // what shows there (2nd layer first) is near white
+  const o = faceRect(parts()[key], face, true), b = faceRect(parts()[key], face, false);
+  const p = getPx(o.x + x, o.y + y)[3] ? getPx(o.x + x, o.y + y) : getPx(b.x + x, b.y + y);
+  return p[0] > 215 && p[1] > 215 && p[2] > 215;
+}
 const palColor = ch => ch === 'c' ? color : ch === 'd' ? shade(color, 0.7) : ch === 'L' ? shade(color, 1.25) : ch === 's' ? color2 : PAL[ch];
 
 /* ---------------- stamps: click to place ---------------- */
@@ -240,6 +275,47 @@ const AUTOS = [
     const rb = ['#e8332e', '#f39125', '#f8dc30', '#46c24e', '#3b8ff0', '#8a4ce0'];
     for (const k of ['rLeg', 'lLeg']) aroundPart(k, true, 0, (f, x) => { for (let y = 6; y < 12; y++) putFace(k, f, true, x, y, rb[y - 6]); });
   } },
+  // rainbows that follow the outfit: they paint the skin layer and recolor the 2nd layer on the same spot,
+  // so sleeves and pants on top don't hide them
+  { name: 'Rainbow stockings', run() {
+    // only the light pixels (white socks, stockings, shoes) below the knee get stripes, the rest stays
+    for (const k of ['rLeg', 'lLeg']) for (const f of SIDES) {
+      const w = faceRect(parts()[k], f, false).w;
+      for (let y = 5; y < 12; y++) for (let x = 0; x < w; x++)
+        if (isLight(k, f, x, y)) rainbowPx(k, f, x, y, VIVID[(y - 5) % VIVID.length]);
+    }
+    // the soles match the last stripe
+    for (const k of ['rLeg', 'lLeg']) { fillFace(k, 'bottom', false, shade(VIVID[6], 0.8)); recolorOv(k, 'bottom', shade(VIVID[6], 0.9)); }
+  } },
+  { name: 'Rainbow side stripe', run() {
+    // a track-pants stripe down the outside of each leg, red at the top to pink at the bottom
+    for (const [k, f] of [['rLeg', 'right'], ['lLeg', 'left']]) {
+      const w = faceRect(parts()[k], f, false).w, cols = k === 'rLeg' ? [1, 2] : [w - 2, w - 3];
+      for (let y = 0; y < 8; y++) cols.forEach((x, i) => rainbowPx(k, f, x, y, i ? shade(VIVID8[y], 0.85) : VIVID8[y]));
+    }
+  } },
+  { name: 'Rainbow leg band', run() {
+    // one row all the way around each leg, above the knee, the colors running around it
+    for (const k of ['rLeg', 'lLeg']) aroundPart(k, false, 4, (f, x, px) => rainbowPx(k, f, x, 4, VIVID[px % VIVID.length]));
+  } },
+  { name: 'Rainbow cuff (one arm)', run() {
+    // stripes around the end of the right arm only
+    for (const f of SIDES) {
+      const w = faceRect(parts().rArm, f, false).w;
+      for (let y = 6; y < 12; y++) for (let x = 0; x < w; x++) rainbowPx('rArm', f, x, y, f === 'left' ? shade(VIVID[y - 6], 0.85) : VIVID[y - 6]);
+    }
+    fillFace('rArm', 'bottom', false, shade(VIVID[5], 0.8)); recolorOv('rArm', 'bottom', shade(VIVID[5], 0.9)); // under the hand
+  } },
+  { name: 'Rainbow shoe stripe', run() {
+    // a rainbow along both sides of each shoe, running from the toe (red) to the heel (blue)
+    const cols = [VIVID[0], VIVID[2], VIVID[3], VIVID[5]];
+    for (const k of ['rLeg', 'lLeg']) for (const f of ['right', 'left']) {
+      const w = faceRect(parts()[k], f, false).w;
+      for (let x = 0; x < w; x++) rainbowPx(k, f, x, 10, cols[Math.min(3, f === 'right' ? w - 1 - x : x)]);
+    }
+  } },
+  { name: 'Cat paws (hands) 🎨', run() { catPaws(['rArm', 'lArm']); } },
+  { name: 'Cat paws (feet) 🎨', run() { catPaws(['rLeg', 'lLeg']); } },
   { name: 'Socks', run() {
     for (const k of ['rLeg', 'lLeg']) aroundPart(k, false, 0, (f, x) => { putFace(k, f, false, x, 8, PAL.w); putFace(k, f, false, x, 9, PAL.G); });
   } },
