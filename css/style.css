@@ -1,0 +1,231 @@
+/* Dark, blocky, Minecraft-menu style. Bevels are made with inset shadows: light on top-left, dark on bottom-right. */
+:root {
+  --ink: #ececec;
+  --muted: #a6a6ad;
+  --gold: #ffd84a;
+  --panel: #2c2c31;
+  --panel-hi: #4a4a52;
+  --panel-lo: #17171a;
+  --btn: #505058;
+  --btn-hi: #7a7a84;
+  --btn-lo: #2a2a2f;
+  --slot: #121214;
+  --slot-hi: #5c5c64;
+  --green: #3f9a4c;
+  --green-hi: #6fd17c;
+  --green-lo: #1f5527;
+  --font: "Pixelify Sans", ui-monospace, Consolas, monospace;
+}
+* { box-sizing: border-box; }
+html { background: #141417; }
+body {
+  margin: 0; color: var(--ink); font: 15px/1.35 var(--font);
+  background-color: #17171a; background-size: 128px 128px; image-rendering: pixelated;
+  min-height: 100vh;
+}
+::selection { background: #5b5f9c; }
+
+/* ---------- header ---------- */
+header {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+  padding: 10px 18px; background: #1d1d21cc;
+  border-bottom: 3px solid #000; box-shadow: inset 0 -3px 0 #2f2f35;
+}
+h1 {
+  margin: 0; font-size: 28px; font-weight: 600; letter-spacing: 1px;
+  color: var(--gold); text-shadow: 3px 3px 0 #3d2e00;
+  display: flex; align-items: center; gap: 12px;
+}
+.logo { /* the same little grass-block cube as the favicon */
+  width: 32px; height: 32px; display: inline-block; background: url(../icons/favicon.svg) center / contain no-repeat;
+}
+.load { display: flex; gap: 8px; flex-wrap: wrap; }
+
+h2 {
+  font-size: 15px; font-weight: 600; color: var(--gold); text-shadow: 2px 2px 0 #000;
+  margin: 16px 0 8px; letter-spacing: .5px;
+}
+h3 { font-size: 13px; font-weight: 400; color: var(--muted); margin: 14px 0 6px; }
+.panel h2:first-child { margin-top: 0; }
+
+/* ---------- buttons ---------- */
+button, .btn {
+  font: 15px var(--font); color: var(--ink); text-shadow: 2px 2px 0 #000a;
+  background: var(--btn); border: 2px solid #000; border-radius: 0;
+  box-shadow: inset 2px 2px 0 var(--btn-hi), inset -2px -3px 0 var(--btn-lo);
+  padding: 6px 12px 8px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+}
+button:hover, .btn:hover {
+  background: #5b5f9c; box-shadow: inset 2px 2px 0 #9298e0, inset -2px -3px 0 #2f3266;
+}
+button:active, .btn:active { box-shadow: inset 2px 3px 0 var(--btn-lo), inset -2px -2px 0 var(--btn-hi); padding: 7px 12px 7px; }
+button.on {
+  background: var(--green); box-shadow: inset 2px 2px 0 var(--green-hi), inset -2px -3px 0 var(--green-lo);
+}
+button.primary { background: var(--green); box-shadow: inset 2px 2px 0 var(--green-hi), inset -2px -3px 0 var(--green-lo); }
+button.primary:hover { background: #4cb15a; }
+
+/* ---------- inputs look like inventory slots ---------- */
+input {
+  font: 15px var(--font); color: var(--ink); background: var(--slot);
+  border: 2px solid; border-color: #000 var(--slot-hi) var(--slot-hi) #000; border-radius: 0;
+  padding: 6px 9px;
+}
+input:focus { outline: 2px solid #fff; outline-offset: -2px; }
+input::placeholder { color: #6d6d75; }
+input[type=color] { width: 40px; height: 36px; padding: 2px; cursor: pointer; }
+input[type=color]::-webkit-color-swatch-wrapper { padding: 0; }
+input[type=color]::-webkit-color-swatch { border: none; }
+
+input[type=checkbox] {
+  appearance: none; width: 18px; height: 18px; margin: 0; padding: 0; flex: none; cursor: pointer; position: relative;
+}
+input[type=checkbox]:checked::after {
+  content: ""; position: absolute; inset: 3px; background: var(--green-hi); box-shadow: inset -2px -2px 0 var(--green);
+}
+
+input[type=range] { appearance: none; height: 12px; padding: 0; background: var(--slot); cursor: pointer; }
+input[type=range]::-webkit-slider-thumb {
+  appearance: none; width: 12px; height: 22px; background: var(--btn);
+  border: 2px solid #000; box-shadow: inset 2px 2px 0 var(--btn-hi), inset -2px -2px 0 var(--btn-lo);
+}
+input[type=range]::-moz-range-thumb { width: 10px; height: 20px; background: var(--btn); border: 2px solid #000; border-radius: 0; }
+
+/* ---------- layout ---------- */
+main {
+  display: grid; grid-template-columns: 236px auto minmax(420px, 1fr); gap: 16px;
+  padding: 16px; align-items: start;
+}
+.panel {
+  background: var(--panel); border: 3px solid #000; padding: 14px;
+  box-shadow: inset 3px 3px 0 var(--panel-hi), inset -3px -3px 0 var(--panel-lo), 6px 6px 0 #00000055;
+}
+.frame { /* sunken slot-style frame */
+  border: 3px solid; border-color: #000 var(--slot-hi) var(--slot-hi) #000; background: #0d0d0f;
+}
+
+.toolgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.toolgrid button { flex-direction: column; gap: 2px; padding: 8px 4px 9px; font-size: 20px; }
+.toolgrid span { font-size: 13px; }
+
+.colorrow { display: flex; gap: 6px; align-items: center; }
+.pair { position: relative; width: 52px; height: 44px; flex: none; }
+.pair input { position: absolute; width: 34px; height: 30px; }
+#color { left: 0; top: 0; z-index: 1; }
+#color2 { right: 0; bottom: 0; }
+#swap { padding: 4px 7px 6px; }
+#hex { width: 100%; min-width: 0; }
+
+.swatches { display: grid; grid-template-columns: repeat(8, 1fr); gap: 2px; margin-top: 8px; }
+.swatches div {
+  aspect-ratio: 1; cursor: pointer;
+  border: 2px solid; border-color: #000 #ffffff30 #ffffff30 #000;
+}
+.swatches div:hover { outline: 2px solid #fff; outline-offset: -2px; }
+#skinColors:empty::after { content: "—"; color: var(--muted); }
+
+.chk { display: flex; align-items: center; gap: 9px; margin: 7px 0; cursor: pointer; }
+.chk.inline { display: inline-flex; margin: 0 0 0 6px; }
+.undo { display: flex; gap: 6px; margin-top: 16px; }
+.undo button { flex: 1; justify-content: center; }
+
+.center { display: flex; flex-direction: column; gap: 8px; width: 646px; }
+.canvaswrap { line-height: 0; }
+#editor { display: block; cursor: crosshair; image-rendering: pixelated; width: 640px; height: 640px; }
+.status {
+  color: var(--muted); font-size: 14px; min-height: 22px;
+  background: #0d0d0fcc; padding: 4px 8px; border: 2px solid #000;
+}
+
+/* ---------- 3D stage ---------- */
+.stage {
+  height: 420px; perspective: 1300px; display: grid; place-items: center; overflow: hidden;
+  cursor: grab; user-select: none; touch-action: none;
+  background:
+    radial-gradient(circle at 50% 35%, #2e3345 0, #16181f 70%);
+}
+.stage:active { cursor: grabbing; }
+.stage { position: relative; }
+.rig .box.hide { display: none; }
+/* little body maps for hiding parts (one for each layer) */
+.partpick { position: absolute; left: 10px; top: 10px; display: flex; gap: 10px; cursor: default; }
+.fig { position: relative; width: 60px; height: 116px; }
+.fig span { position: absolute; background: var(--btn); border: 2px solid #000; box-shadow: inset 1px 1px 0 var(--btn-hi); cursor: pointer; }
+.fig span.on { background: var(--green); box-shadow: inset 1px 1px 0 var(--green-hi); }
+.fig span:hover { background: #5b5f9c; }
+.fig b { position: absolute; bottom: -2px; left: 0; right: 0; text-align: center; font-weight: 400; font-size: 12px; color: var(--muted); }
+.partpick .allbtn { align-self: flex-start; padding: 2px 6px 4px; font-size: 12px; }
+.rig { position: relative; width: 0; height: 0; transform-style: preserve-3d; }
+.box { position: absolute; left: 0; top: 0; transform-style: preserve-3d; }
+.box canvas { position: absolute; left: 0; top: 0; image-rendering: pixelated; backface-visibility: hidden; cursor: crosshair; }
+.rig.no-tool .box canvas { cursor: inherit; }
+.box.ov canvas { backface-visibility: visible; }
+.rig.no-ov .box.ov { display: none; }
+.rig.head-only .box:not([data-part=head]) { display: none; }
+/* only the chosen layer catches clicks when painting on the model */
+.rig.paint-base .box.ov canvas { pointer-events: none; }
+.rig.paint-ov .box:not(.ov) canvas { pointer-events: none; }
+
+.viewbtns { display: flex; gap: 6px; flex-wrap: wrap; margin: 10px 0 0; align-items: center; }
+.viewbtns button { padding: 4px 9px 6px; font-size: 14px; }
+.lbl { color: var(--muted); font-size: 14px; }
+.lbl.dim { color: #6d6d75; margin-left: auto; }
+
+/* ---------- tabs ---------- */
+.tabs { display: flex; gap: 4px; margin-top: 14px; border-bottom: 3px solid #000; }
+.tabs button { margin-bottom: -3px; border-bottom: none; padding: 7px 16px 8px; }
+.tabs button.on {
+  background: var(--panel); box-shadow: inset 2px 2px 0 var(--panel-hi); color: var(--gold);
+}
+.tabpane { padding-top: 6px; }
+.hidden { display: none; }
+.hint { color: var(--muted); font-size: 14px; margin: 8px 0 10px; }
+.hint b { color: var(--ink); font-weight: 600; }
+
+.featgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 5px; }
+.featgrid button { justify-content: flex-start; font-size: 14px; padding: 5px 8px 7px; text-align: left; }
+.featgrid canvas {
+  width: 24px; height: 24px; image-rendering: pixelated; flex: none; background: #0006;
+  border: 1px solid #000;
+}
+.featgrid canvas.chinicon { width: 32px; height: 16px; }
+.chips { display: flex; gap: 5px; flex-wrap: wrap; margin-bottom: 8px; }
+.chips button { padding: 4px 10px 6px; font-size: 14px; }
+
+.recolor { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.recolor label { display: flex; align-items: center; gap: 6px; }
+.slider { display: grid; grid-template-columns: 96px 1fr 50px; align-items: center; gap: 10px; margin: 8px 0; }
+.slider span { color: var(--muted); font-size: 14px; text-align: right; }
+.row { display: flex; gap: 8px; margin-top: 10px; }
+.row button { flex: 1; justify-content: center; }
+
+.vargrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin-top: 12px; }
+.variant { flex-direction: column; gap: 6px; padding: 8px 6px 9px; font-size: 13px; text-align: center; }
+.variant canvas { width: 132px; height: 96px; image-rendering: pixelated; background: #0d0d0f; border: 2px solid #000; }
+
+.pitchrow { grid-template-columns: 80px 1fr 80px; margin: 10px 0 0; }
+.slider.alpha { grid-template-columns: 62px 1fr 40px; gap: 6px; margin: 10px 0 0; font-size: 14px; }
+.brush { margin: 10px 0 0; align-items: center; }
+.brush .lbl { margin-right: 4px; }
+.brush button { width: 34px; justify-content: center; padding: 3px 0 5px; }
+header { position: relative; }
+.help { position: absolute; right: 18px; top: 62px; z-index: 10; width: 460px; cursor: pointer; }
+.help p { margin: 6px 0; font-size: 14px; }
+.help b { color: var(--gold); font-weight: 400; }
+.help .dim { color: #6d6d75; }
+.libsave input { flex: 2; }
+.libitem { position: relative; }
+.libitem .acts { display: flex; gap: 4px; width: 100%; }
+.libitem .acts button { flex: 1; justify-content: center; padding: 3px 0 5px; font-size: 13px; }
+
+@media (max-width: 1320px) {
+  main { grid-template-columns: 236px auto; }
+  .right { grid-column: 1 / -1; }
+}
+
+/* a player's skins, shown under the editor after Load */
+.playerskins { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 8px 0 0; }
+.playerskins[hidden] { display: none; }
+.playerskins button { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 6px; }
+.playerskins canvas.pskin { width: 88px; height: 64px; image-rendering: pixelated; background: #0d0d0f; }
+.playerskins .hint { flex-basis: 100%; margin: 0; }

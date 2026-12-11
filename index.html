@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Skin Workshop</title>
+<link rel="icon" type="image/svg+xml" href="icons/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css?v=30">
+</head>
+<body>
+<header>
+  <h1><span class="logo"></span>Skin Workshop</h1>
+  <div class="load">
+    <input id="username" placeholder="Username or skin link" spellcheck="false">
+    <button id="loadUser">Load</button>
+    <label class="btn">Open PNG<input type="file" id="fileIn" accept="image/png" hidden></label>
+    <button id="newBlank">New</button>
+    <button id="download" class="primary">Download PNG</button>
+    <button id="helpBtn" title="Shortcuts (?)">?</button>
+  </div>
+  <div class="panel help hidden" id="help">
+    <h2>Shortcuts</h2>
+    <p><b>B</b> pencil · <b>E</b> eraser · <b>F</b> fill · <b>I</b> pick · <b>S</b> shade · <b>L</b> line · <b>R</b> box</p>
+    <p><b>1 2 3</b> brush size · <b>X</b> swap colors · <b>Esc</b> put the tool away</p>
+    <p><b>Ctrl+Z</b> undo · <b>Ctrl+Y</b> redo · <b>Alt+click</b> pick a color with any tool</p>
+    <p><b>Left click</b> = color 1 · <b>Right click</b> = color 2 (or lighter, with Shade)</p>
+    <p>3D view: <b>drag</b> the background to spin · <b>mouse wheel</b> to zoom · <b>double-click</b> to reset zoom</p>
+    <p class="dim">Click anywhere on this box to close it.</p>
+  </div>
+</header>
+
+<main>
+  <!-- LEFT: tools -->
+  <aside class="panel tools">
+    <h2>Tools</h2>
+    <div class="toolgrid" id="tools">
+      <button data-tool="pencil" title="Pencil (B). Left click = color 1, right click = color 2">✏️<span>Pencil</span></button>
+      <button data-tool="eraser" title="Eraser (E)">🧽<span>Eraser</span></button>
+      <button data-tool="fill" title="Fill one side of a part (F)">🪣<span>Fill</span></button>
+      <button data-tool="picker" title="Pick a color (I). Alt+click works with any tool">💧<span>Pick</span></button>
+      <button data-tool="replace" title="Replace every pixel of the clicked color">🔁<span>Replace</span></button>
+      <button data-tool="stamp" title="Place the chosen stamp">⭐<span>Stamp</span></button>
+      <button data-tool="shade" title="Shade (S). Left click = darker, right click = lighter">🌓<span>Shade</span></button>
+      <button data-tool="line" title="Line (L). Drag on the flat skin">📏<span>Line</span></button>
+      <button data-tool="box" title="Box (R). Drag on the flat skin, hold Shift for a filled box">⬜<span>Box</span></button>
+    </div>
+    <div class="chips brush" id="brush">
+      <span class="lbl">Brush</span>
+      <button data-size="1" class="on" title="1 pixel (key 1)">1</button>
+      <button data-size="2" title="2×2 (key 2)">2</button>
+      <button data-size="3" title="3×3 (key 3)">3</button>
+    </div>
+
+    <h2>Colors</h2>
+    <div class="colorrow">
+      <div class="pair">
+        <input type="color" id="color" value="#e8486b" title="Color 1 (left click)">
+        <input type="color" id="color2" value="#2b2b33" title="Color 2 (right click)">
+      </div>
+      <button id="swap" title="Swap colors (X)">⇄</button>
+      <input id="hex" value="#e8486b" maxlength="7" spellcheck="false">
+    </div>
+    <label class="slider alpha" title="Lower = more see-through. Only the 2nd layer can be see-through in Minecraft">Opacity <input type="range" id="alpha" min="0" max="100" value="100"><span id="alphaV">100%</span></label>
+    <div class="swatches" id="swatches"></div>
+    <h3>In this skin</h3>
+    <div class="swatches" id="skinColors"></div>
+
+    <h2>Options</h2>
+    <label class="chk" title="Whatever you draw on one side also appears on the other side"><input type="checkbox" id="mirror"> Mirror (both sides)</label>
+    <label class="chk"><input type="checkbox" id="showGrid" checked> Grid</label>
+    <label class="chk"><input type="checkbox" id="showLabels" checked> Part labels</label>
+    <label class="chk" title="Changes the arm pixels to fit: 4 wide (classic) or 3 wide (slim)"><input type="checkbox" id="slim"> Slim arms</label>
+
+    <div class="undo">
+      <button id="undo" title="Ctrl+Z">↶ Undo</button>
+      <button id="redo" title="Ctrl+Y">↷ Redo</button>
+    </div>
+  </aside>
+
+  <!-- MIDDLE: flat texture -->
+  <section class="center">
+    <div class="frame canvaswrap">
+      <canvas id="editor" width="640" height="640"></canvas>
+    </div>
+    <div class="playerskins" id="playerSkins" hidden></div>
+    <div class="status" id="status">Hover a pixel to see where it is on the body.</div>
+  </section>
+
+  <!-- RIGHT: 3D + features -->
+  <aside class="panel right">
+    <div class="frame stage" id="stage"><div class="rig paint-base" id="rig"></div><div class="partpick" id="partPick" title="Click a part to hide or show it"></div></div>
+    <div class="viewbtns">
+      <button data-view="front">Front</button>
+      <button data-view="back">Back</button>
+      <button data-view="up" title="Tilt the head all the way up, like a player looking at the sky">Look up</button>
+      <button data-view="ahead">Ahead</button>
+      <button data-view="down" title="Tilt the head all the way down">Look down</button>
+      <label class="chk inline"><input type="checkbox" id="walk"> Walk</label>
+      <label class="chk inline"><input type="checkbox" id="showOverlay" checked> 2nd layer</label>
+    </div>
+    <label class="slider pitchrow" title="Tilt the head like a player looking up or down">Head tilt <input type="range" id="pitch" min="-90" max="90" value="0"><span id="pitchV">ahead</span></label>
+    <div class="viewbtns paintrow">
+      <span class="lbl">Paint on the model:</span>
+      <button data-paint="base" class="on">Skin layer</button>
+      <button data-paint="ov">2nd layer</button>
+      <span class="lbl dim">drag the background to spin</span>
+    </div>
+
+    <div class="tabs">
+      <button data-tab="features" class="on">Features</button>
+      <button data-tab="patterns">Patterns</button>
+      <button data-tab="recolor">Recolor</button>
+      <button data-tab="variations">Variations ✨</button>
+      <button data-tab="library">My skins</button>
+    </div>
+
+    <div class="tabpane" id="tab-features">
+      <p class="hint">Stamps: pick one, then click where it goes. Put face stuff on <b>Hat front</b> (2nd layer) so the face under it stays safe. 🎨 = uses color 1.</p>
+      <div class="featgrid" id="stamps"></div>
+      <h3>Under the face 🙃</h3>
+      <p class="hint">Silly faces for the <b>underside of the head</b>. In game only half of it ever shows: the <b>front half</b> when you look up (people in front see it), or the <b>back half</b> when you look down (people behind you see it). The other half hides inside the body. You can have one face on each half. Click a face to try it, again to remove, another to swap. Face colors adjust to what's under them, so they show up on skin and on hair. Pick 2nd layer (easy to undo) or skin layer (always shows).</p>
+      <div class="chips" id="chinHalf">
+        <button data-half="front" class="on">Front half · look up</button>
+        <button data-half="back">Back half · look down</button>
+      </div>
+      <div class="chips" id="chinLayer">
+        <button data-layer="ov" class="on" title="Easy to undo. Hidden if a player turns off their 2nd layer.">2nd layer</button>
+        <button data-layer="base" title="Like a hand-drawn :P. Always shows, even with the 2nd layer off.">Skin layer</button>
+      </div>
+      <div class="featgrid" id="chins"></div>
+      <p class="hint">One-click: these draw themselves in the right spots.</p>
+      <div class="featgrid" id="autos"></div>
+    </div>
+
+    <div class="tabpane hidden" id="tab-patterns">
+      <p class="hint">Pick which parts, then a pattern. Patterns use <b>color 1</b> and <b>color 2</b>.</p>
+      <div class="chips" id="ptTargets">
+        <button data-target="head">Head</button>
+        <button data-target="shirt" class="on">Shirt</button>
+        <button data-target="sleeves">Sleeves</button>
+        <button data-target="pants">Pants</button>
+      </div>
+      <div class="chips" id="ptLayer">
+        <button data-layer="base" class="on">Skin layer</button>
+        <button data-layer="ov">2nd layer</button>
+      </div>
+      <h3>Paint a pattern</h3>
+      <div class="featgrid" id="patterns"></div>
+      <h3>Touch up what's there</h3>
+      <div class="featgrid" id="touchups"></div>
+    </div>
+
+    <div class="tabpane hidden" id="tab-recolor">
+      <p class="hint">Turn one color family into another and keep the shading. Pick the <b>From</b> color with 💧 or the box, set the <b>To</b> color, then Apply.</p>
+      <div class="recolor">
+        <label>From <input type="color" id="rcFrom" value="#bc57f7"></label>
+        <button id="rcPickFrom" title="Click a pixel on the skin to pick">💧</button>
+        <label>To <input type="color" id="rcTo" value="#f74545"></label>
+      </div>
+      <label class="slider">Range <input type="range" id="rcTol" min="5" max="90" value="35"><span id="rcTolV">35°</span></label>
+      <label class="slider">Brightness <input type="range" id="rcBright" min="50" max="160" value="100"><span id="rcBrightV">100%</span></label>
+      <label class="chk"><input type="checkbox" id="rcKeep" checked> Keep shading</label>
+      <div class="row">
+        <button id="rcFind">Find leftovers</button>
+        <button id="rcApply" class="primary">Apply</button>
+      </div>
+      <div class="hint" id="rcInfo"></div>
+      <h3>Whole skin</h3>
+      <label class="slider">Hue <input type="range" id="gHue" min="-180" max="180" value="0"><span id="gHueV">0°</span></label>
+      <label class="slider">Brightness <input type="range" id="gBright" min="50" max="160" value="100"><span id="gBrightV">100%</span></label>
+      <label class="slider">Saturation <input type="range" id="gSat" min="0" max="200" value="100"><span id="gSatV">100%</span></label>
+      <div class="row">
+        <button id="gReset">Reset</button>
+        <button id="gApply" class="primary">Apply to skin</button>
+      </div>
+    </div>
+
+    <div class="tabpane hidden" id="tab-variations">
+      <p class="hint">Remixes of the skin you have open. Each shows <b>front</b>, <b>back</b> and the <b>top of the head</b>. Click one to use it.</p>
+      <div class="row">
+        <button id="varMake">Classic remixes</button>
+        <button id="varSurprise" class="primary">Surprise me 🎲</button>
+      </div>
+      <div class="vargrid" id="variants"></div>
+    </div>
+
+    <div class="tabpane hidden" id="tab-library">
+      <p class="hint">Keep skins here to come back to later. They stay in this browser.</p>
+      <div class="row libsave">
+        <input id="libName" placeholder="Name for this skin" spellcheck="false" maxlength="40">
+        <button id="libSave" class="primary">Save current skin</button>
+      </div>
+      <div class="vargrid" id="library"></div>
+    </div>
+  </aside>
+</main>
+
+<script src="js/skin.js?v=30"></script>
+<script src="js/features.js?v=30"></script>
+<script src="js/chins.js?v=30"></script>
+<script src="js/app.js?v=30"></script>
+<script src="js/variations.js?v=30"></script>
+<script src="js/library.js?v=30"></script>
+  <script src="js/players.js?v=30"></script>
+</body>
+</html>

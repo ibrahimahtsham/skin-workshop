@@ -1,0 +1,12 @@
+# your own skins stay on your computer
+skins/
+*.skin.png
+
+# OS / editor clutter
+Thumbs.db
+desktop.ini
+.DS_Store
+.vscode/
+.idea/
+.claude/
+__pycache__/

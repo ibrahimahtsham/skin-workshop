@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" shape-rendering="crispEdges">
+  <!-- the grass-block cube from the navbar: black frame, brown stripes, green top, light and dark edges -->
+  <rect width="16" height="16" fill="#000"/>
+  <rect x="1" y="1" width="3" height="14" fill="#7a5230"/>
+  <rect x="4" y="1" width="3" height="14" fill="#8d6239"/>
+  <rect x="7" y="1" width="3" height="14" fill="#6b4528"/>
+  <rect x="10" y="1" width="3" height="14" fill="#7a5230"/>
+  <rect x="13" y="1" width="2" height="14" fill="#8d6239"/>
+  <rect x="1" y="1" width="14" height="5" fill="#5fbf4a"/>
+  <rect x="1" y="1" width="14" height="1" fill="#fff" fill-opacity=".19"/>
+  <rect x="1" y="2" width="1" height="13" fill="#fff" fill-opacity=".19"/>
+  <rect x="1" y="14" width="14" height="1" fill="#000" fill-opacity=".38"/>
+  <rect x="14" y="1" width="1" height="13" fill="#000" fill-opacity=".38"/>
+</svg>
