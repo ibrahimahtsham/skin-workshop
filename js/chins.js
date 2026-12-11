@@ -14,7 +14,7 @@ const CHIN_FACES = [
   { name: ':D Grin', rows: ['k.kk.k', '..RR..'] },
   { name: ':) Smile', rows: ['k....k', '.kkkk.'] },
   { name: ':( Sad', rows: ['k....k', '..kk..', '.k..k.'] },
-  { name: ':O Spooked', rows: ['k....k', '..kk..', '..kk..'] },
+  { name: ':O Shocked', rows: ['k.kk.k', '..gk..'] }, // eyes and mouth on one row, a grey pixel under the mouth
   { name: '>_<', rows: ['k....k', '.kkkk.', 'k....k'] },
   { name: ';) Wink', rows: ['kk...k', '.kkkk.'] },
   { name: '-_- Sleepy', rows: ['kk..kk', '..kk..'] },
@@ -67,7 +67,7 @@ function chinInk(ov = true, half = chinHalf) {
     const under = ov ? (getHex(o.x + x, o.y + y) || getHex(r.x + x, r.y + y)) : main;
     if (!under) return palColor(ch);
     const L = lum(under), dark = L < 0.35;
-    if (ch === 'k') return dark ? mix(under, '#ffffff', 0.8) : mix(under, '#000000', 0.88);
+    if (ch === 'k') return dark ? mix(under, '#ffffff', 0.95) : mix(under, '#000000', 0.88); // near-white on dark hair
     if (ch === 'w') return L > 0.8 ? PAL.g : PAL.w;
     if (ch === 'n') return dark ? '#c08850' : PAL.n;
     if (ch === 'R') return dark ? PAL.r : PAL.R;
