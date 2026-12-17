@@ -9,32 +9,18 @@
 // drawChin turns them to match how the game shows that half.
 // Sized like a real hand-drawn chin :P seen on a popular skin: about 6 wide, 1-pixel eyes, and the eyes share their row with the mouth.
 // The first row of the visible strip (the edge right under the face) is left clear, like on the real skin.
+// Only the faces that get used; the full set lives in the git history.
 const CHIN_FACES = [
   { name: ':P Tongue out', rows: ['k.kk.k', '...P..'] },
-  { name: ':D Grin', rows: ['k.kk.k', '..RR..'] },
-  { name: ':) Smile', rows: ['k....k', '.kkkk.'] },
-  { name: ':( Sad', rows: ['k....k', '..kk..', '.k..k.'] },
   { name: ':O Shocked', rows: ['k.kk.k', '..gk..'] }, // eyes and mouth on one row, a grey pixel under the mouth
-  { name: '>_<', rows: ['k....k', '.kkkk.', 'k....k'] },
-  { name: ';) Wink', rows: ['kk...k', '.kkkk.'] },
-  { name: '-_- Sleepy', rows: ['kk..kk', '..kk..'] },
-  { name: 'T_T Crying', rows: ['k.kk.k', 'l....l'] },
-  { name: 'x x Dead', rows: ['k.kk.k', '.k..k.', 'k.kk.k'] },
-  { name: '>:( Angry', rows: ['kk..kk', '..kk..', '.k..k.'] },
   { name: 'Drooling', rows: ['k.kk.k', '...l..'] },
-  { name: 'Smirk', rows: ['k....k', '..kkk.'] },
-  { name: 'Kissy :*', rows: ['k....k', '..PP..'] },
-  { name: 'Blushing', rows: ['k....k', 'p.kk.p'] },
-  { name: 'Love struck', rows: ['r....r', '.kkkk.'] },
-  { name: 'Derp', rows: ['k.....', '....k.', '.kkkk.'] },
-  { name: 'Vampire', rows: ['r....r', '.kkkk.', '.w..w.'] },
-  { name: 'Bunny', rows: ['k....k', '..PP..', '..ww..'] },
-  { name: 'Pig', rows: ['k....k', '.PkkP.'] },
-  { name: 'Clown', rows: ['k....k', '..rr..', '.kkkk.'] },
-  { name: 'Mustache', rows: ['k....k', '.nnnn.'] },
-  { name: 'Creepy eye', rows: ['.ww.', 'wkrw', '.ww.'] },
-  { name: 'HI', rows: ['k.k.k', 'kkk.k', 'k.k.k'] },
 ];
+// Palette letters for the faces. c = color 1, d = darker color 1, L = lighter color 1, s = color 2.
+const PAL = {
+  k: '#141418', w: '#f4f4f4', g: '#8a8f99', G: '#c4c8d0', r: '#d8283c', R: '#7a0f1c', p: '#ff8fb1', P: '#e0577e',
+  y: '#ffd23c', Y: '#d79b1a', o: '#f08c28', b: '#e6be96', B: '#c99a70', l: '#8cc8ff', n: '#6b3e1f', e: '#3fd96b',
+};
+const palColor = ch => ch === 'c' ? color : ch === 'd' ? shade(color, 0.7) : ch === 'L' ? shade(color, 1.25) : ch === 's' ? color2 : PAL[ch];
 
 let chinHalf = 'front';
 let chinLayer = 'ov'; // 'ov' = 2nd layer (easy to undo), 'base' = skin layer (always shows, like a hand-drawn chin face)
@@ -76,14 +62,8 @@ function chinInk(ov = true, half = chinHalf) {
   };
 }
 
-// Chin faces go on the 2nd layer, so the skin under them is never touched.
-const CHIN_ITEMS = [
-  ...CHIN_FACES.map(f => ({ name: f.name, rows: f.rows, chin: true, run: () => drawChin(f.rows) })),
-  { name: 'Chin color 🎨', rows: ['cccccccc', 'cccccccc', 'cccccccc', 'cccccccc'], chin: 'bg', run: () => {
-    const r = faceRect(parts().head, 'bottom', chinLayer === 'ov'), y0 = chinHalf === 'front' ? 4 : 0;
-    for (let y = y0; y < y0 + 4; y++) for (let x = 0; x < 8; x++) setPx(r.x + x, r.y + y, color);
-  } },
-];
+// Chin faces go on the 2nd layer by default, so the skin under them is never touched.
+const CHIN_ITEMS = CHIN_FACES.map(f => ({ name: f.name, rows: f.rows, chin: true, run: () => drawChin(f.rows) }));
 
 // Tilt the head and move the camera so the chosen half is in view.
 function showChinHalf() {

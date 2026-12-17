@@ -40,15 +40,23 @@ function drawEditor() {
     ectx.drawImage(checker, r.x * 10, r.y * 10, r.w * 10, r.h * 10, r.x * 10, r.y * 10, r.w * 10, r.h * 10);
   }
   ectx.drawImage(skin, 0, 0, 640, 640);
-  // pixels sitting in unused spots are crossed out in red
   const D = sctx.getImageData(0, 0, 64, 64).data;
-  ectx.strokeStyle = '#ff4d4d';
   if (!usedMask) usedMask = buildUsedMask();
+  // fully see-through pixels inside the skin get a pink hatch, so holes are easy to spot
+  if ($('showEmpty').checked) {
+    ectx.strokeStyle = 'rgba(255,80,200,0.4)'; ectx.lineWidth = 1; ectx.beginPath();
+    for (let y = 0; y < 64; y++) for (let x = 0; x < 64; x++) if (usedMask[y * 64 + x] && !D[(y * 64 + x) * 4 + 3]) {
+      ectx.moveTo(x * 10 + 1, y * 10 + 9); ectx.lineTo(x * 10 + 9, y * 10 + 1);
+    }
+    ectx.stroke(); ectx.lineWidth = 1;
+  }
+  // pixels sitting in unused spots are crossed out in red
+  ectx.strokeStyle = '#ff4d4d';
   for (let y = 0; y < 64; y++) for (let x = 0; x < 64; x++) if (D[(y * 64 + x) * 4 + 3] && !usedMask[y * 64 + x]) {
     ectx.beginPath(); ectx.moveTo(x * 10 + 2, y * 10 + 2); ectx.lineTo(x * 10 + 8, y * 10 + 8); ectx.moveTo(x * 10 + 8, y * 10 + 2); ectx.lineTo(x * 10 + 2, y * 10 + 8); ectx.stroke();
   }
-  if ($('showGrid').checked) {
-    ectx.strokeStyle = 'rgba(255,255,255,0.06)'; ectx.lineWidth = 1; ectx.beginPath();
+  if ($('showGrid').checked) { // dark lines between pixels keep the colors clear
+    ectx.strokeStyle = 'rgba(0,0,0,0.45)'; ectx.lineWidth = 1; ectx.beginPath();
     for (let i = 1; i < 64; i++) { ectx.moveTo(i * 10 + .5, 0); ectx.lineTo(i * 10 + .5, 640); ectx.moveTo(0, i * 10 + .5); ectx.lineTo(640, i * 10 + .5); }
     ectx.stroke();
   }
@@ -58,7 +66,7 @@ function drawEditor() {
     ectx.strokeRect(r.x * 10 + .5, r.y * 10 + .5, r.w * 10 - 1, r.h * 10 - 1);
   }
   if ($('showLabels').checked) {
-    ectx.font = '13px "Pixelify Sans", monospace'; ectx.textBaseline = 'top';
+    ectx.font = '600 12px Inter, "Segoe UI", sans-serif'; ectx.textBaseline = 'top';
     for (const key in P) for (const ov of [false, true]) {
       const r = faceRect(P[key], 'front', ov);
       const label = (ov ? P[key].ovName : P[key].name) + ' front';
@@ -75,17 +83,11 @@ function drawEditor() {
     ectx.strokeStyle = '#ffd84a'; ectx.setLineDash([4, 3]); ectx.beginPath();
     ectx.moveTo(r.x * 10, (r.y + 4) * 10 + .5); ectx.lineTo(r.x * 10 + 80, (r.y + 4) * 10 + .5); ectx.stroke(); ectx.setLineDash([]);
     if ($('showLabels').checked) {
-      ectx.font = '11px "Pixelify Sans", monospace'; ectx.textBaseline = 'top';
+      ectx.font = '600 11px Inter, "Segoe UI", sans-serif'; ectx.textBaseline = 'top';
       ectx.fillStyle = 'rgba(0,0,0,.6)'; ectx.fillRect(r.x * 10 + 1, (r.y + 7) * 10 - 3, 46, 13); ectx.fillRect(r.x * 10 + 1, r.y * 10 + 1, 58, 13);
       ectx.fillStyle = '#7dffa8'; ectx.fillText('look up', r.x * 10 + 3, (r.y + 7) * 10 - 2);
       ectx.fillStyle = '#ffb070'; ectx.fillText('look down', r.x * 10 + 3, r.y * 10 + 2);
     }
-  }
-  if (highlight) {
-    const t = performance.now() / 300;
-    ectx.strokeStyle = `rgba(255,${Math.round(220 + 35 * Math.sin(t))},0,${0.6 + 0.4 * Math.sin(t)})`; ectx.lineWidth = 2;
-    for (const k of highlight) { const [x, y] = k.split(',').map(Number); ectx.strokeRect(x * 10 - 2, y * 10 - 2, 14, 14); }
-    ectx.lineWidth = 1;
   }
   if (shape) {
     ectx.globalAlpha = 0.8; ectx.fillStyle = shape.color || '#ff4d4d';
@@ -93,11 +95,9 @@ function drawEditor() {
     ectx.globalAlpha = 1;
   }
   if (hover) {
-    if (tool === 'stamp' && stamp) {
-      ectx.globalAlpha = 0.75;
-      forStampPixels(hover.x, hover.y, (x, y, hex) => { ectx.fillStyle = hex; ectx.fillRect(x * 10, y * 10, 10, 10); });
-      ectx.globalAlpha = 1;
-    }
+    // outline the whole side of the part the mouse is on, so it's clear where you are
+    const L = locate(hover.x, hover.y);
+    if (L) { ectx.strokeStyle = '#ffd84a'; ectx.lineWidth = 2; ectx.strokeRect(L.r.x * 10 + 1, L.r.y * 10 + 1, L.r.w * 10 - 2, L.r.h * 10 - 2); ectx.lineWidth = 1; }
     ectx.strokeStyle = '#fff'; ectx.strokeRect(hover.x * 10 + .5, hover.y * 10 + .5, 9, 9);
   }
 }
@@ -151,7 +151,87 @@ function buildRig() {
       boxes.push({ el: box, base, swing: swing[key] || 0, key });
     }
   }
+  buildCape();
   applyRot(); applyPose(); drawPreview();
+}
+
+/* ---------------- cape (shown on the 3D model only) ---------------- */
+// A cape texture is 64x32 (or a bigger multiple). Box 10 x 16 x 1:
+// top (1,0) bottom (11,0) right side (0,1) outside (1,1) left side (11,1) inside (12,1).
+// The outside, the part people behind you see, is the 10x16 at (1,1).
+let capeImg = null, capeBox = null, capeFaces = [];
+const CAPE_TILT = 8; // degrees it hangs away from the back when standing still
+function buildCape() {
+  rig.querySelectorAll(".box.cape").forEach(b => b.remove()); // take the old cape off first
+  capeBox = null; capeFaces = [];
+  if (!capeImg) return;
+  const W = 10 * S, Hh = 16 * S, D = 1 * S;
+  const box = document.createElement('div');
+  box.className = 'box cape';
+  box.style.width = W + 'px'; box.style.height = Hh + 'px';
+  // hangs from the top of the back, just behind the jacket layer
+  const base = `translate3d(${-W / 2}px, ${-8 * S}px, ${-2.75 * S}px)`;
+  box.style.transformOrigin = `${W / 2}px 0px`;
+  const spec = { // face: [screen w, screen h, rotation, push out, texture rect (in 64x32 units), flip]
+    back: [W, Hh, 'rotateY(180deg)', D / 2, [1, 1, 10, 16]],
+    front: [W, Hh, 'rotateY(0deg)', D / 2, [12, 1, 10, 16]],
+    right: [D, Hh, 'rotateY(-90deg)', W / 2, [0, 1, 1, 16]],
+    left: [D, Hh, 'rotateY(90deg)', W / 2, [11, 1, 1, 16]],
+    top: [W, D, 'rotateX(90deg)', Hh / 2, [1, 0, 10, 1]],
+    bottom: [W, D, 'rotateX(-90deg)', Hh / 2, [11, 0, 10, 1]],
+  };
+  const k = capeImg.width / 64;
+  for (const f in spec) {
+    const [fw, fh, rot, t, [x, y, w, h]] = spec[f];
+    const c = document.createElement('canvas');
+    c.width = w * k; c.height = h * k;
+    c.style.width = fw + 'px'; c.style.height = fh + 'px';
+    c.style.transform = `translate(${(W - fw) / 2}px, ${(Hh - fh) / 2}px) ${rot} translateZ(${t}px)`;
+    c.getContext('2d').drawImage(capeImg, x * k, y * k, w * k, h * k, 0, 0, w * k, h * k);
+    box.appendChild(c);
+  }
+  rig.appendChild(box);
+  capeBox = { el: box, base };
+}
+function setCape(img, name) {
+  capeImg = img; $('capeName').textContent = img ? name : 'none';
+  buildCape(); applyPose();
+}
+// The player's cape, if they have one equipped (playerdb.co passes it on with the browser allowed to read it)
+let playerCape = null; // { img, name }
+async function loadPlayerCape(name) {
+  playerCape = null;
+  try {
+    const j = await (await fetch('https://playerdb.co/api/player/minecraft/' + encodeURIComponent(name))).json();
+    const url = j?.data?.player?.cape_texture;
+    if (url) { playerCape = { img: await fromUrl(url.replace('http://', 'https://')), name: name + "'s cape" }; setCape(playerCape.img, playerCape.name); }
+    else setCape(null);
+  } catch { setCape(null); }
+  buildCapeGrid();
+}
+// Cape picker: every Minecraft cape (from NameMC's list, saved in capes/), plus the loaded player's own.
+let CAPES = [];
+fetch('capes/list.json').then(r => r.json()).then(j => { CAPES = j; buildCapeGrid(); }).catch(() => {});
+function capeThumb(img) { // the outside of the cape, the part people see from behind
+  const c = Object.assign(document.createElement('canvas'), { width: 10, height: 16 }), k = img.width / 64;
+  const x = c.getContext('2d'); x.imageSmoothingEnabled = false; x.drawImage(img, k, k, 10 * k, 16 * k, 0, 0, 10, 16);
+  return c;
+}
+function capeButton(label, thumb, pick) {
+  const b = document.createElement('button');
+  b.append(thumb, label);
+  b.onclick = () => { pick(); closeModal('capeModal'); };
+  return b;
+}
+let capeGen = 0;
+async function buildCapeGrid() {
+  const gen = ++capeGen;
+  const imgs = await Promise.all(CAPES.map(c => fromUrl(c.file).catch(() => null)));
+  if (gen !== capeGen) return; // a newer call is already building it
+  const g = $('capeGrid'); g.innerHTML = '';
+  g.appendChild(capeButton('No cape', Object.assign(document.createElement('span'), { className: 'none', textContent: '✕' }), () => setCape(null)));
+  if (playerCape) g.appendChild(capeButton(playerCape.name, capeThumb(playerCape.img), () => setCape(playerCape.img, playerCape.name)));
+  CAPES.forEach((c, i) => { if (imgs[i]) g.appendChild(capeButton(c.name, capeThumb(imgs[i]), () => setCape(imgs[i], c.name))); });
 }
 // Hide/show single body parts in the 3D view (handy for painting inside spots like the inner arms).
 const hidden = new Set();
@@ -200,10 +280,11 @@ function drawFace({ c, r, flip, ov }) {
     for (let i = 3; i < img.data.length; i += 4) img.data[i] = 255;
     x.putImageData(img, 0, 0);
   }
-  // light up the pixel under the mouse, so you can see where you are on the body
+  // light up the side the mouse is on, and the pixel itself, so you can see where you are on the body
   if (inRect(r, hover)) {
     const ly = flip ? r.h - 1 - (hover.y - r.y) : hover.y - r.y;
-    x.fillStyle = 'rgba(255,255,255,0.75)'; x.fillRect(hover.x - r.x, ly, 1, 1);
+    x.fillStyle = 'rgba(255,216,74,0.18)'; x.fillRect(0, 0, r.w, r.h);
+    x.fillStyle = 'rgba(255,255,255,0.8)'; x.fillRect(hover.x - r.x, ly, 1, 1);
   }
 }
 function drawPreview() { faceCanvases.forEach(drawFace); }
@@ -211,13 +292,17 @@ let lastHover = null;
 function hoverMoved() { // only redraw the faces the highlight left or entered
   for (const f of faceCanvases) if (inRect(f.r, lastHover) || inRect(f.r, hover)) drawFace(f);
   lastHover = hover && { ...hover };
+  const L = hover && locate(hover.x, hover.y);
+  $('partName').textContent = L ? `${L.ov ? L.part.ovName : L.part.name} · ${L.face}` : '';
 }
+// the model fills the 3D view: 'zoom' is relative to this fitted size
+const fitScale = () => Math.max(0.6, Math.min(stage.clientHeight / (42 * S), stage.clientWidth / (26 * S)));
 let zoom = 1, panY = 0; // panY moves the model down so a zoomed-in head stays in view
 function applyRot() {
   const headOnly = rig.classList.contains('head-only');
   rig.style.transform = headOnly
-    ? `scale(${2.2 * zoom}) rotateX(${rotX}deg) rotateY(${rotY}deg) translateY(${12 * S}px)`
-    : `translateY(${panY}px) scale(${zoom}) rotateX(${rotX}deg) rotateY(${rotY}deg)`;
+    ? `scale(${2.2 * zoom * fitScale()}) rotateX(${rotX}deg) rotateY(${rotY}deg) translateY(${12 * S}px)`
+    : `translateY(${panY}px) scale(${zoom * fitScale()}) rotateX(${rotX}deg) rotateY(${rotY}deg)`;
 }
 // walking
 let walkT = 0;
@@ -226,7 +311,11 @@ function boxTransform(b, a) {
   if (b.key === 'head') return `${b.base} rotateX(${pitch}deg)`;
   return b.swing && a ? `${b.base} rotateX(${a * b.swing}deg)` : b.base;
 }
-function applyPose(a = 0) { boxes.forEach(b => b.el.style.transform = boxTransform(b, a)); }
+function applyPose(a = 0) {
+  boxes.forEach(b => b.el.style.transform = boxTransform(b, a));
+  // the cape flies out further while walking
+  if (capeBox) capeBox.el.style.transform = `${capeBox.base} rotateX(${-(CAPE_TILT + Math.abs(a) * 0.6)}deg)`;
+}
 function walkLoop() {
   if (!$('walk').checked) { applyPose(); return; }
   walkT += 0.07;
@@ -254,7 +343,7 @@ function modelPixel(e) {
   return { x: r.x + lx, y: r.y + ly, c };
 }
 stage.addEventListener('pointerdown', e => {
-  const p = e.button === 1 || (!tool && !pickTarget && !e.altKey) ? null : modelPixel(e);
+  const p = e.button === 1 || (!tool && !e.altKey) ? null : modelPixel(e);
   if (p) {
     const kind = toolDown(p.x, p.y, e, '3d');
     if (kind === 'stroke') stroke3d = p;
@@ -302,6 +391,28 @@ document.querySelectorAll('[data-view]').forEach(b => b.onclick = () => {
   applyRot();
 });
 $('showOverlay').onchange = e => rig.classList.toggle('no-ov', !e.target.checked);
+$('capeIn').onchange = e => {
+  const f = e.target.files[0]; if (!f) return;
+  const url = URL.createObjectURL(f);
+  fromUrl(url).then(img => { setCape(img, f.name.replace(/\.png$/i, '')); URL.revokeObjectURL(url); closeModal('capeModal'); });
+};
+
+/* ---------------- pop-ups: cape picker, full view of the flat skin, help ---------------- */
+function openModal(id) { $(id).classList.remove('hidden'); }
+function closeModal(id) {
+  $(id).classList.add('hidden');
+  if (id === 'atlasModal') { $('atlasHome').appendChild(ed); hover = null; hoverMoved(); drawEditor(); } // put the flat skin back in its panel
+}
+function openFullAtlas() { $('atlasBigHome').appendChild(ed); openModal('atlasModal'); }
+$('capeBtn').onclick = () => openModal('capeModal');
+$('capeClose').onclick = () => closeModal('capeModal');
+$('atlasFull').onclick = openFullAtlas;
+$('atlasClose').onclick = () => closeModal('atlasModal');
+['capeModal', 'atlasModal'].forEach(id => $(id).addEventListener('pointerdown', e => { if (e.target === $(id)) closeModal(id); }));
+$('helpBtn').onclick = () => openModal('help');
+$('help').onclick = () => closeModal('help');
+// the status line also shows inside the full view
+new MutationObserver(() => { $('statusBig').textContent = $('status').textContent; }).observe($('status'), { childList: true, characterData: true, subtree: true });
 document.querySelectorAll('[data-paint]').forEach(b => b.onclick = () => {
   document.querySelectorAll('[data-paint]').forEach(x => x.classList.toggle('on', x === b));
   rig.classList.toggle('paint-base', b.dataset.paint === 'base');
@@ -359,11 +470,6 @@ function line(a, b, fn) { // fills the gaps when the mouse moves fast
 // One place that runs the current tool, used by both the flat editor and the 3D model.
 function toolDown(x, y, e, where = '2d') {
   const second = e.button === 2;
-  if (pickTarget) {
-    const hex = getHex(x, y); if (hex) $(pickTarget).value = hex;
-    pickTarget = null; $('rcPickFrom').classList.remove('on'); $('rcInfo').textContent = '';
-    return;
-  }
   if (e.altKey || tool === 'picker') {
     const hex = getHex(x, y);
     if (hex) { second ? setColor2(hex) : setColor(hex); setAlpha(Math.round(getPx(x, y)[3] / 2.55)); }
@@ -381,7 +487,6 @@ function toolDown(x, y, e, where = '2d') {
       shape = { kind: tool, a: { x, y }, b: { x, y }, color: withAlpha(c), fill: e.shiftKey }; return 'shape';
     case 'fill': snapshot(); warnedThisStroke = false; floodFill(x, y, c); warnIfSkinLayer(x, y, false); return;
     case 'replace': snapshot(); replaceColor(x, y, c); return;
-    case 'stamp': if (stamp) { snapshot(); forStampPixels(x, y, setPx); } return;
   }
 }
 
@@ -449,7 +554,6 @@ function replaceColor(x, y, hex) {
 function setTool(t) {
   tool = t;
   document.querySelectorAll('#tools button').forEach(b => b.classList.toggle('on', b.dataset.tool === t));
-  if (t !== 'stamp') { stamp = null; document.querySelectorAll('#stamps button').forEach(b => b.classList.remove('on')); }
   ed.style.cursor = t ? 'crosshair' : 'default';
   rig.classList.toggle('no-tool', !t);
   drawEditor();
@@ -458,15 +562,13 @@ document.querySelectorAll('#brush button').forEach(b => b.onclick = () => {
   brushSize = +b.dataset.size;
   document.querySelectorAll('#brush button').forEach(x => x.classList.toggle('on', x === b));
 });
-$('helpBtn').onclick = () => $('help').classList.toggle('hidden');
-$('help').onclick = () => $('help').classList.add('hidden');
 // clicking the tool that is already on puts it away
 document.querySelectorAll('#tools button').forEach(b => b.onclick = () => setTool(tool === b.dataset.tool ? null : b.dataset.tool));
 
 /* ---------------- colors ---------------- */
 function setColor(hex) {
   color = hex.toLowerCase(); $('color').value = color; $('hex').value = color;
-  refreshIcons(); if (stamp) drawEditor();
+  refreshIcons();
 }
 function setColor2(hex) { color2 = hex.toLowerCase(); $('color2').value = color2; refreshIcons(); }
 $('color').oninput = e => setColor(e.target.value);
@@ -497,26 +599,8 @@ function updateSkinColors() {
   }, 200);
 }
 
-/* ---------------- features & patterns buttons ---------------- */
-function pixelIcon(rows) {
-  const c = document.createElement('canvas');
-  const n = Math.max(rows.length, ...rows.map(r => r.length));
-  c.width = c.height = n;
-  const x = c.getContext('2d'), top = Math.floor((n - rows.length) / 2), left = Math.floor((n - Math.max(...rows.map(r => r.length))) / 2);
-  rows.forEach((row, j) => [...row].forEach((ch, i) => { if (ch !== '.') { x.fillStyle = palColor(ch); x.fillRect(left + i, top + j, 1, 1); } }));
-  c.rows = rows;
-  return c;
-}
-function refreshIcons() { // icons that show color 1 / color 2 follow the picked colors
-  document.querySelectorAll('.featgrid canvas').forEach(old => {
-    if (!old.rows.some(r => /[cdLs]/.test(r))) return;
-    if (old.classList.contains('chinicon')) { // redraw the strip in place
-      const x = old.getContext('2d');
-      const at = chinPlace(old.rows);
-      old.rows.forEach((row, j) => [...row].forEach((ch, i) => { if (ch !== '.') { x.fillStyle = palColor(ch); x.fillRect(at.ox + i, at.oy + j, 1, 1); } }));
-    } else old.replaceWith(pixelIcon(old.rows));
-  });
-}
+/* ---------------- faces under the chin ---------------- */
+function refreshIcons() {} // (the chin icons use fixed colors)
 // One-click features switch on and off. We remember which pixels a feature changed (and what was there
 // before), so the second click puts those pixels back, but only where they still show the feature.
 const appliedAutos = new Map(); // name -> Map(pixel index -> [before RGBA, after RGBA])
@@ -555,7 +639,7 @@ function toggleAuto(a, b) {
 }
 // keep the buttons honest after undo, loading another skin, etc.: a feature counts as on while any of its pixels remain
 function syncAutoButtons() {
-  if (!appliedAutos.size && !document.querySelector('#autos .on, #chins .on')) return;
+  if (!appliedAutos.size && !document.querySelector('#chins .on')) return;
   const D = sctx.getImageData(0, 0, 64, 64).data;
   for (const [name, diff] of appliedAutos) {
     const still = [...diff].some(([i, [, after]]) => D[i] === after[0] && D[i + 1] === after[1] && D[i + 2] === after[2] && D[i + 3] === after[3]);
@@ -570,128 +654,33 @@ function syncChinButtons() {
 }
 
 function buildButtons() {
-  const sg = $('stamps');
-  STAMPS.forEach(s => {
-    const b = document.createElement('button');
-    b.append(pixelIcon(s.rows), s.name);
-    b.onclick = () => {
-      if (stamp === s) { setTool(null); $('status').textContent = 'Stamp put away.'; return; } // click again = off
-      setTool('stamp'); stamp = s; b.classList.add('on'); drawEditor();
-      $('status').textContent = `Click on the skin to place: ${s.name} (click the button again to stop)`;
-    };
-    sg.appendChild(b);
-  });
-  AUTOS.forEach(a => {
-    const b = document.createElement('button'); b.textContent = a.name;
-    b.onclick = () => toggleAuto(a, b);
-    autoButtons.set(a.name, b);
-    $('autos').appendChild(b);
-  });
-  // chin faces: one face on each half (front = look up, back = look down); the chin color stays underneath
+  // chin faces: one face on each half (front = look up, back = look down)
   const chinKey = (item, half = chinHalf) => ({ name: `chin:${half}:${item.name}`, run: item.run, label: item.name });
-  const chinOn = () => CHIN_ITEMS.find(c => c.chin === true && appliedAutos.has(chinKey(c).name));
+  const chinOn = () => CHIN_ITEMS.find(c => appliedAutos.has(chinKey(c).name));
   CHIN_ITEMS.forEach(item => {
     const b = document.createElement('button');
     // the icon is the real 8 x 4 strip that shows in game, on a skin color so the face is easy to see
-    const icon = document.createElement('canvas'); icon.width = 8; icon.height = 4; icon.rows = item.rows;
+    const icon = document.createElement('canvas'); icon.width = 8; icon.height = 4;
     const ix = icon.getContext('2d'); ix.fillStyle = '#e8b796'; ix.fillRect(0, 0, 8, 4);
     const at = chinPlace(item.rows);
     item.rows.forEach((row, j) => [...row].forEach((ch, i) => { if (ch !== '.') { ix.fillStyle = palColor(ch); ix.fillRect(at.ox + i, at.oy + j, 1, 1); } }));
-    icon.className = 'chinicon';
     b.append(icon, item.name);
     b.dataset.chin = item.name;
+    b.title = 'Click to try it, click again to remove';
     b.onclick = () => {
       const current = chinOn(), me = chinKey(item);
-      if (item.chin === true && current && current !== item) toggleAuto(chinKey(current), null);
-      if (item.chin === 'bg' && current) { // keep the face on top of the new color (it re-picks its colors too)
-        toggleAuto(chinKey(current), null); toggleAuto(me, b); toggleAuto(chinKey(current), null);
-      } else toggleAuto(me, b);
-      if (appliedAutos.has(me.name)) $('status').textContent = `Added ${item.name} on the ${chinHalf} half. Click it again to remove it.`;
-      else $('status').textContent = `Removed ${item.name}.`;
+      if (current && current !== item) toggleAuto(chinKey(current), null); // one face per half
+      toggleAuto(me, b);
+      $('status').textContent = appliedAutos.has(me.name) ? `Added ${item.name} on the ${chinHalf} half. Click it again to remove it.` : `Removed ${item.name}.`;
       syncChinButtons();
-      showChinHalf(); // turn the head and camera so the new face is in view
+      showChinHalf(); // turn the head and camera so the face is in view
     };
     $('chins').appendChild(b);
   });
-  PATTERNS.forEach(pt => {
-    const b = document.createElement('button'); b.append(pixelIcon(pt.icon), pt.name);
-    b.onclick = () => { snapshot(); applyPattern(pt); changed(); };
-    $('patterns').appendChild(b);
-  });
-  TOUCHUPS.forEach(tu => {
-    const b = document.createElement('button'); b.append(pixelIcon(tu.icon), tu.name);
-    b.onclick = () => { snapshot(); applyTouchup(tu); changed(); };
-    $('touchups').appendChild(b);
-  });
-  document.querySelectorAll('#ptTargets button').forEach(b => b.onclick = () => {
-    b.classList.toggle('on');
-    if (!document.querySelector('#ptTargets .on')) b.classList.add('on'); // keep at least one picked
-  });
-  document.querySelectorAll('#ptLayer button').forEach(b => b.onclick = () =>
-    document.querySelectorAll('#ptLayer button').forEach(x => x.classList.toggle('on', x === b)));
 }
 
-/* ---------------- recolor ---------------- */
-function recolorPixels(dry) {
-  const [fh, fs, fv] = rgb2hsv(...hexToRgb($('rcFrom').value));
-  const [th, ts, tv] = rgb2hsv(...hexToRgb($('rcTo').value));
-  const tol = +$('rcTol').value, bright = $('rcBright').value / 100, keep = $('rcKeep').checked;
-  const img = sctx.getImageData(0, 0, 64, 64), D = img.data, hits = new Set();
-  for (let i = 0; i < D.length; i += 4) {
-    if (!D[i + 3]) continue;
-    const [h, s, v] = rgb2hsv(D[i], D[i + 1], D[i + 2]);
-    if (s < 0.18 || v < 0.12 || hueDist(h, fh) > tol) continue; // greys and near-blacks have no real color
-    const p = i / 4; hits.add(`${p % 64},${Math.floor(p / 64)}`);
-    if (dry) continue;
-    const [r, g, b] = keep
-      ? hsv2rgb(th + (h - fh), s * (ts / Math.max(fs, 0.01)), v * (tv / Math.max(fv, 0.01)) * bright)
-      : hsv2rgb(th, ts, tv * bright);
-    D[i] = r; D[i + 1] = g; D[i + 2] = b;
-  }
-  if (!dry) sctx.putImageData(img, 0, 0);
-  return hits;
-}
-function animateHighlight() { if (!highlight) return; drawEditor(); requestAnimationFrame(animateHighlight); }
-$('rcFind').onclick = () => {
-  highlight = recolorPixels(true);
-  $('rcInfo').textContent = highlight.size ? `${highlight.size} pixels still in that color family (flashing yellow). Apply fixes them all.` : 'None left. Every pixel is clean!';
-  if (!highlight.size) highlight = null;
-  setTimeout(() => { highlight = null; drawEditor(); }, 6000);
-  animateHighlight();
-};
-$('rcApply').onclick = () => { snapshot(); const n = recolorPixels(false).size; highlight = null; $('rcInfo').textContent = `Recolored ${n} pixels.`; changed(); };
-$('rcPickFrom').onclick = () => { pickTarget = 'rcFrom'; $('rcPickFrom').classList.add('on'); $('rcInfo').textContent = 'Click a pixel on the skin to use as the From color.'; };
-
-let gBase = null; // whole-skin sliders preview live; Apply keeps it
-function globalPreview() {
-  if (!gBase) gBase = sctx.getImageData(0, 0, 64, 64);
-  const dh = +$('gHue').value, db = $('gBright').value / 100, ds = $('gSat').value / 100;
-  const img = new ImageData(new Uint8ClampedArray(gBase.data), 64, 64), D = img.data;
-  for (let i = 0; i < D.length; i += 4) {
-    if (!D[i + 3]) continue;
-    const [h, s, v] = rgb2hsv(D[i], D[i + 1], D[i + 2]);
-    const [r, g, b] = hsv2rgb(h + dh, s * ds, v * db);
-    D[i] = r; D[i + 1] = g; D[i + 2] = b;
-  }
-  sctx.putImageData(img, 0, 0); refresh();
-}
-function resetGlobal(commit) {
-  if (gBase) { if (commit) { undoStack.push({ img: gBase, slim }); redoStack.length = 0; } else sctx.putImageData(gBase, 0, 0); }
-  gBase = null;
-  for (const [id, v, u] of [['gHue', 0, '°'], ['gBright', 100, '%'], ['gSat', 100, '%']]) { $(id).value = v; $(id + 'V').textContent = v + u; }
-  changed();
-}
-$('gReset').onclick = () => resetGlobal(false);
-$('gApply').onclick = () => resetGlobal(true);
-for (const [id, unit] of [['rcTol', '°'], ['rcBright', '%'], ['gHue', '°'], ['gBright', '%'], ['gSat', '%']])
-  $(id).oninput = () => { $(id + 'V').textContent = $(id).value + unit; if (id[0] === 'g') globalPreview(); };
-
-/* ---------------- tabs, options, keys ---------------- */
-document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => {
-  document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x === b));
-  document.querySelectorAll('.tabpane').forEach(p => p.classList.toggle('hidden', p.id !== 'tab-' + b.dataset.tab));
-});
-['showGrid', 'showLabels'].forEach(id => $(id).onchange = drawEditor);
+/* ---------------- options, keys ---------------- */
+['showGrid', 'showLabels', 'showEmpty'].forEach(id => $(id).onchange = drawEditor);
 
 function setSlimFlag(v) { slim = v; $('slim').checked = v; usedMask = null; buildRig(); }
 $('slim').onchange = e => {
@@ -710,11 +699,16 @@ document.addEventListener('keydown', e => {
   const t = e.target;
   if (t.tagName === 'INPUT' && !['checkbox', 'range', 'color'].includes(t.type)) return;
   const k = e.key.toLowerCase();
+  if (k === 'escape') { // close a pop-up first, else put the tool away
+    const open = ['atlasModal', 'capeModal', 'help'].find(id => !$(id).classList.contains('hidden'));
+    if (open) closeModal(open); else setTool(null);
+    return;
+  }
   if (e.ctrlKey && k === 'z') { e.preventDefault(); e.shiftKey ? redo() : undo(); }
   else if (e.ctrlKey && k === 'y') { e.preventDefault(); redo(); }
   else if (!e.ctrlKey && !e.altKey) {
-    if (k === 'escape') setTool(null);
     if (k === 'x') $('swap').click();
+    if (k === 'g') $('atlasModal').classList.contains('hidden') ? openFullAtlas() : closeModal('atlasModal');
     const tl = { b: 'pencil', e: 'eraser', f: 'fill', i: 'picker', s: 'shade', l: 'line', r: 'box' }[k];
     if (tl) setTool(tool === tl ? null : tl);
     if (['1', '2', '3'].includes(k)) document.querySelector(`#brush [data-size="${k}"]`).click();
@@ -735,6 +729,14 @@ function loadImage(img) {
   setSlimFlag(getPx(54, 20)[3] === 0 && getPx(55, 20)[3] === 0 && getPx(47, 20)[3] !== 0);
   changed();
 }
+// Load also takes a skin link from Minecraft's servers (textures.minecraft.net/texture/...)
+async function loadTextureLink(text) {
+  const m = text.match(/(?:texture\/)?([0-9a-f]{40,64})$/i);
+  if (!m) return false;
+  try { loadImage(await fromUrl('https://textures.minecraft.net/texture/' + m[1])); $('status').textContent = 'Loaded the skin from that link.'; }
+  catch { $('status').textContent = 'Could not load that skin link.'; }
+  return true;
+}
 const fromUrl = url => new Promise((res, rej) => { const i = new Image(); i.crossOrigin = 'anonymous'; i.onload = () => res(i); i.onerror = rej; i.src = url; });
 $('loadUser').onclick = async () => {
   const name = $('username').value.trim();
@@ -745,7 +747,7 @@ $('loadUser').onclick = async () => {
   for (const src of ['https://minotar.net/skin/', 'https://mc-heads.net/skin/']) {
     try {
       loadImage(await fromUrl(src + name + '?t=' + Date.now())); $('status').textContent = 'Loaded ' + name + '.';
-      rememberSkin(name); showPlayerSkins(name); return;
+      loadPlayerCape(name); return;
     } catch {}
   }
   $('status').textContent = 'Could not load that skin. Check the name, or use Open PNG.';
@@ -806,7 +808,7 @@ async function restoreSaved() {
 
 /* ---------------- refresh ---------------- */
 function refresh() { drawEditor(); drawPreview(); }
-function changed() { gBase = null; refresh(); updateSkinColors(); syncAutoButtons(); autosave(); }
+function changed() { refresh(); updateSkinColors(); syncAutoButtons(); autosave(); }
 
 (async function init() {
   buildButtons();
@@ -814,5 +816,7 @@ function changed() { gBase = null; refresh(); updateSkinColors(); syncAutoButton
   buildRig(); buildPartPicker(); setTool(null);
   if (!(await restoreSaved())) drawBlank();
   changed();
-  document.fonts?.ready.then(drawEditor); // redraw labels once the pixel font arrives
+  document.fonts?.ready.then(drawEditor); // redraw labels once the font arrives
 })();
+
+window.addEventListener('resize', applyRot);

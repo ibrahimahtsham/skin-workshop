@@ -1,6 +1,6 @@
 # Skin Workshop
 
-A Minecraft skin editor that runs in your browser. Paint pixels, try on one-click outfits, hide silly faces under your chin, and make remixes of any skin. Nothing to install: it's plain HTML, CSS and JavaScript.
+A Minecraft skin editor that runs in your browser. Paint pixels on the flat skin or right on the 3D model, try on any Minecraft cape, and hide silly faces under your chin. Nothing to install: it's plain HTML, CSS and JavaScript.
 
 **Try it:** https://ibrahimahtsham.github.io/skin-workshop/
 
@@ -8,43 +8,33 @@ A Minecraft skin editor that runs in your browser. Paint pixels, try on one-clic
 
 ## What it does
 
+The page fits one desktop screen: tools on the left, the 3D model in the middle, the flat skin on the right.
+
 **Edit**
-- Paint on the flat skin or right on the 3D model. Tools: pencil, eraser, fill, color picker, replace color, stamp, shade, line and box, with brush sizes 1 to 3.
+- Paint on the flat skin or right on the 3D model. Tools: pencil, eraser, fill, color picker, shade, replace color, line and box, with brush sizes 1 to 3.
 - Mirror mode paints both sides of the body at once.
 - Opacity slider for see-through pixels on the 2nd layer.
 - Undo and redo, keyboard shortcuts (press `?`), and autosave, so you don't lose work if you close the tab.
 
+**See where you are**
+- Hover a pixel and its whole side lights up on the flat skin and on the 3D model, with the part's name in the corner.
+- **Full view** (or `G`) opens the flat skin big. You can keep painting in it.
+- Toggle the grid and part labels. Fully see-through pixels get a pink hatch, so holes are easy to spot.
+- Show or hide each body part on either layer.
+
 **Look at it**
 - 3D preview you can spin and zoom, with a walk animation.
-- Show or hide each body part on either layer.
 - Tilt the head up and down like in game, with the neck as the pivot.
+- Capes: pick any of the 50 Minecraft capes, a cape PNG of your own, or the cape of the player you loaded.
 
-**Silly faces under the chin**
+**Faces under the chin**
 
-![Chin faces](docs/chin-faces.png)
-
-In game, the head turns on the neck, so only half of the underside ever shows. The **front half** shows when you look up, and the **back half** shows to people behind you when you look down. The other half hides inside the body. The editor marks both halves, and its chin faces are sized to fit, from `:P` and `UwU` to `x x` and a creepy eye. Face colors adjust to what's under them, so they show up on skin and on dark hair. They can go on the 2nd layer (easy to undo) or the skin layer (always shows).
-
-**One-click features**
-- Over 30 add-ons that draw themselves in the right spots and come off with a second click: cat ears, hoodies, animal hoodies, eyes on top of the head, crowns, halos, headphones, scarves, wings, sneakers, overalls and more.
-- Stamps for faces and fun bits: glasses, heart eyes, tears, scars, freckles and more.
-
-**Patterns and colors**
-- Stripes, plaid, checker, polka dots, zigzag and gradients for the shirt, sleeves, pants or head.
-- Touch-ups: auto shading, noise, a faded look, and darker edges.
-- Recolor: swap one color for another while keeping the shading, find pixels a recolor missed, or shift the hue, brightness and saturation of the whole skin.
-
-**Variations**
-
-![Variations](docs/variations.png)
-
-One click makes about 18 remixes of the skin you have open, like color swaps, pastel, a frog hoodie or a spooky ghost. Click one to use it.
+In game, the head turns on the neck, so only half of the underside ever shows. The **front half** shows when you look up, and the **back half** shows to people behind you when you look down. The other half hides inside the body. Three faces fit there: `:P` tongue out, `:O` shocked and drooling. Their colors adjust to what's under them, so they show up on skin and on dark hair. They can go on the 2nd layer (easy to undo) or the skin layer (always shows).
 
 **Load and save**
-- Load any player's current skin by username, or paste a `textures.minecraft.net` skin link.
+- Load any player's current skin and cape by username, or paste a `textures.minecraft.net` skin link.
 - Open or drag in a PNG. Old 64×32 skins are converted.
 - Switch between Classic and Slim arms. The editor keeps your pixels instead of cutting them off.
-- Keep your own skins in the **My skins** tab, saved in your browser.
 - Download a PNG that's ready to upload.
 
 ## Using your skin in Minecraft
@@ -65,6 +55,7 @@ python -m http.server 8000
 ## Notes
 
 - Player skins load through [minotar.net](https://minotar.net), with [mc-heads.net](https://mc-heads.net) as a backup.
-- To list a player's older skins, put the PNGs in `skins/players/` and list them in `skins/players/list.json`, like `{"name": ["skins/players/name_1.png"]}`. That folder is git-ignored, so your skins stay on your computer.
+- A loaded player's cape comes through [playerdb.co](https://playerdb.co).
+- The cape list lives in `capes/` (one PNG per cape plus `capes/list.json`), taken from [NameMC's cape page](https://namemc.com/capes). When a new cape comes out, add its PNG and a line to the list.
 
 Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.
