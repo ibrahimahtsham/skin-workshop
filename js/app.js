@@ -65,16 +65,6 @@ function drawEditor() {
     const r = faceRect(P[key], f, ov);
     ectx.strokeRect(r.x * 10 + .5, r.y * 10 + .5, r.w * 10 - 1, r.h * 10 - 1);
   }
-  if ($('showLabels').checked) {
-    ectx.font = '600 12px Inter, "Segoe UI", sans-serif'; ectx.textBaseline = 'top';
-    for (const key in P) for (const ov of [false, true]) {
-      const r = faceRect(P[key], 'front', ov);
-      const label = (ov ? P[key].ovName : P[key].name) + ' front';
-      const lx = r.x * 10 + 3, ly = r.y * 10 + 3;
-      ectx.fillStyle = 'rgba(0,0,0,.6)'; ectx.fillRect(lx - 2, ly - 1, ectx.measureText(label).width + 4, 15);
-      ectx.fillStyle = ov ? '#9fd8ff' : '#ffd84a'; ectx.fillText(label, lx, ly);
-    }
-  }
   // the underside of the head: which half shows in game
   for (const ov of [false, true]) {
     const r = faceRect(P.head, 'bottom', ov);
@@ -82,12 +72,6 @@ function drawEditor() {
     ectx.fillStyle = 'rgba(255,150,60,0.16)'; ectx.fillRect(r.x * 10, r.y * 10, 80, 40);
     ectx.strokeStyle = '#ffd84a'; ectx.setLineDash([4, 3]); ectx.beginPath();
     ectx.moveTo(r.x * 10, (r.y + 4) * 10 + .5); ectx.lineTo(r.x * 10 + 80, (r.y + 4) * 10 + .5); ectx.stroke(); ectx.setLineDash([]);
-    if ($('showLabels').checked) {
-      ectx.font = '600 11px Inter, "Segoe UI", sans-serif'; ectx.textBaseline = 'top';
-      ectx.fillStyle = 'rgba(0,0,0,.6)'; ectx.fillRect(r.x * 10 + 1, (r.y + 7) * 10 - 3, 46, 13); ectx.fillRect(r.x * 10 + 1, r.y * 10 + 1, 58, 13);
-      ectx.fillStyle = '#7dffa8'; ectx.fillText('look up', r.x * 10 + 3, (r.y + 7) * 10 - 2);
-      ectx.fillStyle = '#ffb070'; ectx.fillText('look down', r.x * 10 + 3, r.y * 10 + 2);
-    }
   }
   if (shape) {
     ectx.globalAlpha = 0.8; ectx.fillStyle = shape.color || '#ff4d4d';
@@ -680,7 +664,7 @@ function buildButtons() {
 }
 
 /* ---------------- options, keys ---------------- */
-['showGrid', 'showLabels', 'showEmpty'].forEach(id => $(id).onchange = drawEditor);
+['showGrid', 'showEmpty'].forEach(id => $(id).onchange = drawEditor);
 
 function setSlimFlag(v) { slim = v; $('slim').checked = v; usedMask = null; buildRig(); }
 $('slim').onchange = e => {

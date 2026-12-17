@@ -19,7 +19,7 @@ The page fits one desktop screen: tools on the left, the 3D model in the middle,
 **See where you are**
 - Hover a pixel and its whole side lights up on the flat skin and on the 3D model, with the part's name in the corner.
 - **Full view** (or `G`) opens the flat skin big. You can keep painting in it.
-- Toggle the grid and part labels. Fully see-through pixels get a pink hatch, so holes are easy to spot.
+- Toggle the grid. Fully see-through pixels get a pink hatch, so holes are easy to spot.
 - Show or hide each body part on either layer.
 
 **Look at it**
